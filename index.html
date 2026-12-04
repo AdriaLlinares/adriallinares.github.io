@@ -4,6 +4,8 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>rootlog — writeups</title>
+<script>(function(){var l=null;try{var q=new URLSearchParams(location.search).get("lang");if(q==="es"||q==="en"){l=q;localStorage.setItem("rootlog:lang",q);}else{l=localStorage.getItem("rootlog:lang");}}catch(e){}if(l!=="es"&&l!=="en")l=(navigator.language||"en").toLowerCase().indexOf("es")===0?"es":"en";window.__rootlogLang=l;document.documentElement.lang=l;document.documentElement.classList.add("i18n-wait");setTimeout(function(){document.documentElement.classList.remove("i18n-wait");},2000);})();</script>
+<style>html.i18n-wait body{opacity:0} html.i18n-swap *,html.i18n-swap *::before,html.i18n-swap *::after{animation:none!important;transition:none!important}</style>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%230F1012' stroke='%2334363C'/%3E%3Cpath d='M8 10h4l3 3-3 3H8z' fill='%23ECECEE'/%3E%3Crect x='16' y='20' width='9' height='2.4' rx='1' fill='%238E9097'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -252,6 +254,21 @@ article pre:hover .copy-btn{opacity:1}
 .profile .p-h{display:block; font-family:var(--mono); font-size:.78rem; color:var(--pc); margin-top:2px}
 .profile .p-link{font-size:.88rem; color:var(--dim); text-decoration:none; transition:color .15s}
 .profile .p-link:hover{color:var(--text)}
+
+/* ---- artículos ---- */
+.art-folder{--pc:var(--cyan)}
+.art-folder .fd-top{color:var(--cyan)}
+.art-k{font-family:var(--mono); font-size:.72rem; font-weight:500; color:var(--cyan); text-decoration:none}
+a.art-k:hover{text-decoration:underline; text-underline-offset:3px}
+.art-d{font-family:var(--mono); font-size:.72rem; color:var(--faint-c)}
+body.art-mode .sorts,body.art-mode .views{display:none}
+
+/* ---- idioma ---- */
+.lang-sw{position:absolute; top:14px; right:16px; z-index:60; display:flex; gap:2px; padding:3px; border:1px solid var(--border); border-radius:8px; background:color-mix(in srgb,var(--bg) 85%,transparent); -webkit-backdrop-filter:blur(6px); backdrop-filter:blur(6px)}
+.lang-sw button{font-family:var(--mono); font-size:.72rem; color:var(--dim); background:none; border:none; padding:3px 8px; border-radius:5px; cursor:pointer; transition:background .15s,color .15s}
+.lang-sw button:hover{color:var(--text); background:var(--surface-2)}
+.lang-sw button.on{color:var(--bg); background:var(--text)}
+.lang-note{margin:28px 0 0; padding:10px 14px; border:1px solid var(--border); border-radius:8px; background:var(--surface); font-size:.86rem; color:var(--dim)}
 </style>
 </head>
 <body>
@@ -303,6 +320,7 @@ article pre:hover .copy-btn{opacity:1}
 <div id="lightbox" class="lightbox" hidden><img id="lightbox-img" alt=""><button id="lightbox-close" title="Cerrar (Esc)">✕</button></div>
 
 <script src="writeups.js"></script>
+<script src="articles.js"></script>
 <script>/**
  * marked v12.0.2 - a markdown parser
  * Copyright (c) 2011-2024, Christopher Jeffrey. (MIT Licensed)
@@ -1575,7 +1593,7 @@ const wuView   = document.getElementById("view-writeup");
 function getMarkdown(slug){ const w=WRITEUPS.find(x=>x.slug===slug); return w ? (w.md||"") : null; }
 const STATE = { q:"", plat:"", diff:"", os:"", status:"" };
 let SORT="diff", REV=false; /* por defecto: dificultad, de Insane a Easy */
-const DIFF_ORDER=["facil","media","dificil","insane"], DIFF_LABEL={facil:"Easy",media:"Medium",dificil:"Hard",insane:"Insane"};
+const DIFF_ORDER=["facil","media","dificil","insane"], DIFF_LABEL=window.__rootlogLang==="en"?{facil:"Easy",media:"Medium",dificil:"Hard",insane:"Insane"}:{facil:"Fácil",media:"Media",dificil:"Difícil",insane:"Insane"};
 const fdES=s=>/^\d{4}-\d{2}-\d{2}$/.test(s||"")?s.slice(8,10)+"/"+s.slice(5,7)+"/"+s.slice(0,4):s;
 const dLabel=d=>DIFF_LABEL[norm(d)]||d, DIFF_KEY={easy:"facil",medium:"media",hard:"dificil",insane:"insane"};
 function buildStats(){
@@ -1596,7 +1614,7 @@ function matches(w){
   if(STATE.diff&&w.difficulty!==STATE.diff)return false;
   if(STATE.os&&w.os!==STATE.os)return false;
   if(STATE.status&&w.status!==STATE.status)return false;
-  if(STATE.q){const hay=norm([w.title,w.platform,w.os,w.difficulty,dLabel(w.difficulty),w.summary,(w.tags||[]).join(" ")].join(" "));return norm(STATE.q).split(/\s+/).every(t=>hay.includes(t));}
+  if(STATE.q){const hay=norm([w.title,w.platform,w.os,w.difficulty,dLabel(w.difficulty),({facil:"easy",media:"medium",dificil:"hard",insane:"insane"})[norm(w.difficulty)]||"",w.summary,(w.tags||[]).join(" ")].join(" "));return norm(STATE.q).split(/\s+/).every(t=>hay.includes(t));}
   return true;
 }
 function card(w){
@@ -1679,7 +1697,7 @@ function router(){
 function openLightbox(src){ if(!src)return; document.getElementById("lightbox-img").src=src; document.getElementById("lightbox").hidden=false; }
 function closeLightbox(){ document.getElementById("lightbox").hidden=true; document.getElementById("lightbox-img").src=""; }
 buildStats();
-const SORT_TXT={date:["Recientes","Más recientes primero","Más antiguas primero"],diff:["Dificultad","De Insane a Easy","De Easy a Insane"]};
+const SORT_TXT={date:["Recientes","Más recientes primero","Más antiguas primero"],diff:["Dificultad","De Insane a Fácil","De Fácil a Insane"]};
 function paintSorts(){document.querySelectorAll(".sorts button").forEach(b=>{const on=b.dataset.s===SORT,t=SORT_TXT[b.dataset.s];b.classList.toggle("on",on);b.innerHTML=t[0]+(on?'<span class="arr">'+(REV?"↑":"↓")+'</span>':"");b.title=on?t[REV?2:1]+(REV?" (clic para volver al orden por defecto)":" (clic para invertir)"):t[1];});}
 document.querySelectorAll(".sorts button").forEach(b=>b.addEventListener("click",()=>{if(SORT!==b.dataset.s){SORT=b.dataset.s;REV=false;}else if(!REV)REV=true;else{SORT="diff";REV=false;}paintSorts();renderGrid();}));
 paintSorts();
@@ -1777,7 +1795,7 @@ ${i}
   function left(at){ return new Date(at).getTime()-Date.now(); }
   function pad(n){ return String(n).padStart(2,"0"); }
   function fmt(ms){ var s=Math.max(0,Math.floor(ms/1000)), d=Math.floor(s/86400), h=Math.floor(s%86400/3600), m=Math.floor(s%3600/60), x=s%60; return (d?d+"d ":"")+((d||h)?pad(h)+"h ":"")+pad(m)+"m "+pad(x)+"s"; }
-  function fdate(at){ try{ return new Date(at).toLocaleString("es-ES",{dateStyle:"long",timeStyle:"short"}); }catch(e){ return at; } }
+  function fdate(at){ try{ return new Date(at).toLocaleString(window.__rootlogLang==="en"?"en-GB":"es-ES",{dateStyle:"long",timeStyle:"short"}); }catch(e){ return at; } }
   function lockAt(w){ if(w.locked) return w.locked.at; if(w.active&&w.unlock) return w.unlock; return null; }
   function pending(w){ var at=lockAt(w); return !!at && left(at)>0; }
   function find(slug){ return WRITEUPS.find(function(x){ return x.slug===slug; }); }
@@ -1789,7 +1807,7 @@ ${i}
     if(!at || (!w.locked && left(at)<=0)) return html;
     var ms=left(at);
     html=html.replace('</div><div class="c-name">','<span class="lk-badge">'+LOCK_SVG+'activa</span></div><div class="c-name">');
-    var line='<p class="c-lock">'+LOCK_SVG+'<span>'+(w.locked?'Se desbloquea en ':'En la web se desbloquea en ')+'<span class="cd" data-at="'+at+'"'+(w.locked?' data-slug="'+esc(w.slug)+'"':'')+'>'+(ms>0?fmt(ms):'desbloqueando…')+'</span></span></p>';
+    var line='<p class="c-lock">'+LOCK_SVG+'<span>'+(w.locked?'Se desbloquea en ':'En la web se desbloquea en ')+'<span class="cd" data-at="'+at+'"'+(w.locked?' data-slug="'+esc(w.slug)+'"':'')+'>'+(ms>0?fmt(ms):(window.__rootlogLang==="en"?"unlocking…":(window.__rootlogLang==="en"?"unlocking…":"desbloqueando…")))+'</span></span></p>';
     if(w.locked) html=html.replace(/<p class="c-sum">[\s\S]*?<\/p>/, line).replace(/<div class="tags">[\s\S]*?<\/div><\/a>$/, '</a>');
     else html=html.replace(/(<p class="c-sum">[\s\S]*?<\/p>)/, '$1'+line);
     return html;
@@ -1820,7 +1838,7 @@ ${i}
     doc.innerHTML='<header class="doc"><div class="eyebrow"><a class="wu-plat '+w.platform+'" href="#'+pl+'">'+w.platform+'</a><span class="lk-badge">'+LOCK_SVG+'activa</span></div>'
       +'<h1 class="title">'+esc(w.title)+'</h1><div class="metabar">'+cells+'</div></header>'
       +'<div class="lockbox"><div class="lb-ico">'+LOCK_SVG+'</div><div class="lb-k">Máquina activa · writeup cifrado</div>'
-      +'<div class="lb-cd cd" data-at="'+at+'"'+(preview?'':' data-slug="'+esc(w.slug)+'"')+'>'+(ms>0?fmt(ms):'desbloqueando…')+'</div>'
+      +'<div class="lb-cd cd" data-at="'+at+'"'+(preview?'':' data-slug="'+esc(w.slug)+'"')+'>'+(ms>0?fmt(ms):(window.__rootlogLang==="en"?"unlocking…":(window.__rootlogLang==="en"?"unlocking…":"desbloqueando…")))+'</div>'
       +'<p class="lb-s">Disponible el <b>'+fdate(at)+'</b>.</p></div>'
       +(preview?'<div class="lk-preview"><span>Vista previa: así lo ve la gente en tu web.</span><button type="button" class="btn tool" id="lk-back">Volver a mi vista</button></div>':'')
       +'<footer class="doc"><a href="#'+pl+'">← volver a '+pName(w.platform)+'</a></footer>';
@@ -1874,7 +1892,7 @@ ${i}
     w._unlocking=true;
     try{
       var data=JSON.parse(new TextDecoder().decode(await decryptWhenReady(w.locked.ct)));
-      w.md=data.md||""; w.summary=data.summary||""; w.tags=data.tags||[]; w._fromLock=w.locked; delete w.locked;
+      w.md=data.md||""; w.summary=data.summary||""; w.tags=data.tags||[]; ["md_es","md_en","summary_es","summary_en"].forEach(function(k){ if(data[k]) w[k]=data[k]; }); w._fromLock=w.locked; delete w.locked;
       if(typeof save==="function") save();
       var cur=decodeURIComponent((location.hash||"").replace(/^#/,""));
       if(cur===slug){ renderWriteup(slug); if(window.__rootlogEnhance) window.__rootlogEnhance(); }
@@ -1884,7 +1902,7 @@ ${i}
   }
   setInterval(function(){
     document.querySelectorAll(".cd[data-at]").forEach(function(el){
-      var ms=left(el.dataset.at); el.textContent=ms>0?fmt(ms):"desbloqueando…";
+      var ms=left(el.dataset.at); el.textContent=ms>0?fmt(ms):(window.__rootlogLang==="en"?"unlocking…":"desbloqueando…");
       if(ms<=0&&el.dataset.slug) unlock(el.dataset.slug);
     });
   },1000);
@@ -1924,6 +1942,252 @@ ${i}
   var base=renderGrid;
   renderGrid=function(){ base.apply(this,arguments); upd(); };
   upd();
+})();
+</script>
+<script>
+/* Opiniones: carpeta propia y página de lectura. Los datos van en articles.js (window.ARTICLES_DATA). Sin ese archivo, no aparece nada. */
+(function(){
+  var ARTS=(window.ARTICLES_DATA||[]).slice().sort(function(a,b){ return (b.date||"").localeCompare(a.date||""); });
+  if(!ARTS.length) return;
+  var KEY="opiniones";
+  function nOp(n){ return n===1?"1 opinión":n+" opiniones"; }
+  var DOC_SVG='<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M7 3.5h7l4 4V19a1.5 1.5 0 0 1-1.5 1.5h-9A1.5 1.5 0 0 1 6 19V5A1.5 1.5 0 0 1 7.5 3.5z"/><path d="M14 3.5V8h4M9 12h6M9 15.5h6"/></svg>';
+  function P(a,f){ var l=window.__rootlogLang||"es"; return a[f+"_"+l]||a[f]; }
+  function find(slug){ return ARTS.find(function(a){ return a.slug===slug; }); }
+  function mins(md){ var n=(md||"").replace(/```[\s\S]*?```/g," ").split(/\s+/).filter(Boolean).length; return Math.max(1,Math.round(n/200)); }
+  function cur(){ return decodeURIComponent((location.hash||"").replace(/^#/,"")).trim(); }
+
+  /* carpeta en la portada */
+  var baseFolders=folders;
+  folders=function(){
+    var html=baseFolders(), last=ARTS[0];
+    var card='<a class="folder art-folder" href="#'+KEY+'">'
+      +'<div class="fd-top">'+DOC_SVG+'<span class="fd-n">'+nOp(ARTS.length)+'</span></div>'
+      +'<div class="fd-name">Opiniones</div>'
+      +'<div class="fd-foot"><span>Experiencias y puntos de vista</span><span>Última: '+esc(P(last,"title"))+'</span></div></a>';
+    return html.replace(/<\/div>$/, card+'</div>');
+  };
+  var baseGrid=renderGrid;
+  renderGrid=function(){
+    baseGrid.apply(this,arguments);
+    if(document.body.classList.contains("at-root")){
+      var m=WRITEUPS.length;
+      document.getElementById("count").textContent=(PLATS.length+1)+" carpetas · "+plural(m,"máquina")+" · "+nOp(ARTS.length);
+    }
+  };
+
+  /* lista de opiniones */
+  function card(a){
+    var tags=(a.tags||[]).slice(0,4).map(function(t){ return '<span class="tag">#'+esc(t)+'</span>'; }).join("");
+    return '<a class="card art-card" href="#'+encodeURIComponent(a.slug)+'">'
+      +'<div class="c-top"><span class="art-k">Opinión</span><span class="art-d">'+fdES(a.date)+' · '+mins(P(a,"md"))+' min</span></div>'
+      +'<div class="c-name">'+esc(P(a,"title"))+'</div>'
+      +'<p class="c-sum">'+esc(P(a,"summary")||"")+'</p>'
+      +'<div class="tags">'+tags+'</div></a>';
+  }
+  function showList(){
+    document.body.classList.add("art-mode"); document.body.classList.remove("at-root");
+    wuView.hidden=true; listView.hidden=false;
+    var g=document.getElementById("graph"); if(g) g.hidden=true;
+    var grid=document.getElementById("grid"); grid.hidden=false;
+    var pf=document.getElementById("profile"); if(pf){ pf.hidden=true; pf.innerHTML=""; pf.dataset.plat=""; }
+    document.getElementById("count").innerHTML='<a href="#">Carpetas</a><span class="sep">/</span><b>Opiniones</b><span class="sep">·</span>'+nOp(ARTS.length);
+    grid.innerHTML=ARTS.map(card).join("");
+    grid.querySelectorAll(".card").forEach(function(el,i){ el.style.animationDelay=Math.min(i*35,300)+"ms"; });
+    document.getElementById("brand").textContent="~/rootlog/opiniones";
+    document.title="Opiniones — rootlog";
+  }
+
+  /* página de una opinión */
+  function showArticle(a){
+    document.body.classList.remove("art-mode");
+    listView.hidden=true; wuView.hidden=false;
+    var doc=document.getElementById("doc"); document.title=P(a,"title")+" — rootlog";
+    var body;
+    try{ body=marked.parse(normalizeObsidian(P(a,"md")||"")); if(window.DOMPurify) body=DOMPurify.sanitize(body,{ADD_ATTR:["width","target"]}); }
+    catch(e){ body='<p>Error al mostrar la opinión.</p>'; }
+    var tags=(a.tags||[]).map(function(t){ return '<span class="wu-tag">#'+esc(t)+'</span>'; }).join("");
+    doc.innerHTML='<header class="doc"><div class="eyebrow"><a class="art-k" href="#'+KEY+'">Opinión</a></div>'
+      +'<h1 class="title">'+esc(P(a,"title"))+'</h1>'
+      +'<div class="metabar"><div class="mcell"><div class="k">Fecha</div><div class="v">'+fdES(a.date)+'</div></div><div class="mcell"><div class="k">Lectura</div><div class="v">'+mins(P(a,"md"))+' min</div></div></div></header>'
+      +(function(){ var l=window.__rootlogLang||"es"; return (!a["md_"+l]&&(a.lang||"es")!==l)?'<p class="lang-note" data-i18n-skip>'+(l==="es"?"Esta opinión solo está disponible en inglés.":"This opinion is only available in Spanish.")+'</p>':''; })()+'<article class="art-body">'+body+'</article>'+(tags?'<div class="wu-tags">'+tags+'</div>':'')
+      +'<footer class="doc"><a href="#'+KEY+'">← volver a Opiniones</a></footer>';
+    doc.querySelectorAll("pre code").forEach(function(b){ try{ hljs.highlightElement(b); }catch(e){} });
+    doc.querySelectorAll("article img").forEach(function(img){ img.addEventListener("click",function(){ openLightbox(img.currentSrc||img.src); }); });
+    var bk=document.getElementById("wu-back"); if(bk){ bk.href="#"+KEY; bk.textContent="← Opiniones"; }
+    var acts=document.getElementById("wu-actions"); if(acts) acts.innerHTML="";
+    setTimeout(function(){
+      if(window.__rootlogEnhance) window.__rootlogEnhance();
+      var tb=document.querySelector(".toc .toc-back"); if(tb){ tb.href="#"+KEY; tb.textContent="← volver a Opiniones"; }
+    },80);
+  }
+
+  function route(){
+    var s=cur();
+    if(s===KEY){ showList(); window.scrollTo(0,0); return; }
+    var a=find(s);
+    if(a){ showArticle(a); window.scrollTo(0,0); return; }
+    document.body.classList.remove("art-mode");
+  }
+  window.addEventListener("hashchange",route);
+  if(document.body.classList.contains("at-root")) renderGrid();
+  route();
+})();
+</script>
+<script>
+/* Idiomas ES / EN: botón, contenido por idioma y traducción de la interfaz. Cambia al momento, sin recargar. */
+(function(){
+  var L=window.__rootlogLang==="en"?"en":"es";
+  var DIFF={es:{facil:"Fácil",media:"Media",dificil:"Difícil",insane:"Insane"},en:{facil:"Easy",media:"Medium",dificil:"Hard",insane:"Insane"}};
+
+  /* contenido en el idioma elegido (si existe) */
+  var NOTE={es:"Este writeup solo está disponible en inglés.",en:"This writeup is only available in Spanish."};
+  function srcLang(w){ return w.lang==="es"?"es":"en"; }
+  var baseCard=card;
+  card=function(w){ var s=w.summary, alt=w["summary_"+L]; if(alt) w.summary=alt; try{ return baseCard(w); } finally{ w.summary=s; } };
+  var baseRW=renderWriteup;
+  renderWriteup=function(slug){
+    var w=WRITEUPS.find(function(x){ return x.slug===slug; });
+    if(!w||w.locked) return baseRW(slug);
+    var md=w.md, sm=w.summary, has=w["md_"+L];
+    if(has){ w.md=has; if(w["summary_"+L]) w.summary=w["summary_"+L]; }
+    try{ baseRW(slug); } finally{ w.md=md; w.summary=sm; }
+    if(!has&&srcLang(w)!==L){
+      var art=document.querySelector("#doc article");
+      if(art){ var n=document.createElement("p"); n.className="lang-note"; n.setAttribute("data-i18n-skip",""); n.textContent=NOTE[L]; art.parentNode.insertBefore(n,art); }
+    }
+  };
+
+  /* diccionario de la interfaz (español -> inglés) */
+  var EX={
+    "Registro de máquinas comprometidas en HackTheBox, TryHackMe y VulnHub. Metodología, notas y lecciones de cada objetivo.":"A log of the machines I've compromised on HackTheBox, TryHackMe and VulnHub. Methodology, notes and lessons from every target.",
+    "rooteadas":"rooted","Lista":"List","Grafo":"Graph","Carpetas":"Folders","Recientes":"Recent","Dificultad":"Difficulty",
+    "Opiniones":"Opinions","Opinión":"Opinion","Experiencias y puntos de vista":"Experiences and points of view",
+    "Soy":"I'm",", técnico en ciberseguridad. Aquí documento las máquinas que voy rooteando para practicar y compartir metodología.":", a cybersecurity technician. Here I document the machines I root to practice and share my methodology.",
+    "Contacto":"Contact","Certificaciones":"Certifications","Volver arriba ↑":"Back to top ↑",
+    "Otro":"Other","Fecha":"Date","Lectura":"Reading time","SO":"OS","Empezada":"Started","Acabada":"Finished","Contenido":"Contents",
+    "arrastra para mover · rueda para zoom · clic para abrir":"drag to move · scroll to zoom · click to open",
+    "Carpeta vacía":"Empty folder","Sin resultados":"No results","Ninguna máquina coincide con el filtro.":"No machine matches the filter.","Vacía por ahora":"Empty for now",
+    "Máquina activa · writeup cifrado":"Active machine · encrypted writeup","activa":"active","Se desbloquea en":"Unlocks in","Disponible el":"Available on","desbloqueando…":"unlocking…",
+    "copiar":"copy","✓ copiado":"✓ copied","Imagen no encontrada":"Image not found"
+  };
+  var RE=[
+    [/^(\d+) máquinas?$/,function(m,n){ return n+(n==="1"?" machine":" machines"); }],
+    [/^(\d+) rooteadas?$/,function(m,n){ return n+" rooted"; }],
+    [/^(\d+) carpetas?$/,function(m,n){ return n+(n==="1"?" folder":" folders"); }],
+    [/^(\d+) opini(?:ón|ones)$/,function(m,n){ return n+(n==="1"?" opinion":" opinions"); }],
+    [/^(\d+) resultados? en todas las carpetas$/,function(m,n){ return n+(n==="1"?" result":" results")+" across all folders"; }],
+    [/^Últim[ao]: ([\s\S]+)$/,function(m,x){ return "Latest: "+x; }],
+    [/^← volver a (.+)$/,function(m,x){ return "← back to "+(EX[x]||x); }],
+    [/^Ver mi perfil en (.+)$/,function(m,x){ return "View my profile on "+x; }],
+    [/^Todavía no hay máquinas de (.+)\.$/,function(m,x){ return "No "+x+" machines yet."; }]
+  ];
+  var AT={"Volver al inicio":"Back to home","buscar máquina, tag, técnica…":"search machine, tag, technique…","Buscar writeups":"Search writeups","Orden":"Sort","Vista":"View",
+    "Grafo de máquinas y técnicas":"Machine graph","Contacto":"Contact","Certificaciones":"Certifications","Ver credencial verificada":"View verified credential","Cerrar (Esc)":"Close (Esc)"};
+  var AT_PARTS=[["Más recientes primero","Newest first"],["Más antiguas primero","Oldest first"],["De Insane a Fácil","Insane to Easy"],["De Fácil a Insane","Easy to Insane"],
+    [" (clic para invertir)"," (click to reverse)"],[" (clic para volver al orden por defecto)"," (click for the default order)"]];
+  var SKIP="article,pre,code,.c-name,.c-sum,.tags,.wu-tags,h1.title,.cd,.lb-cd,[data-i18n-skip],.toc a:not(.toc-back),script,style,textarea";
+
+  function skipped(el){ return !el.closest(".copy-btn")&&!!el.closest(SKIP); }
+  function one(core){
+    if(EX[core]) return EX[core];
+    for(var i=0;i<RE.length;i++){ var m=core.match(RE[i][0]); if(m) return RE[i][1].apply(null,m); }
+    return null;
+  }
+  function tr(txt){
+    var core=txt.trim(); if(!core) return null;
+    var r=one(core);
+    if(r===null&&core.indexOf(" · ")>=0){
+      var parts=core.split(" · "), ch=false;
+      parts=parts.map(function(p){ var x=one(p); if(x!==null){ ch=true; return x; } return p; });
+      if(ch) r=parts.join(" · ");
+    }
+    if(r===null) return null;
+    return txt.match(/^\s*/)[0]+r+txt.match(/\s*$/)[0];
+  }
+
+  /* lo que se traduce se apunta, para poder deshacerlo al volver a español */
+  var done=[];
+  function prune(){ if(done.length>3000) done=done.filter(function(d){ return (d.n||d.e).isConnected; }); }
+  function setText(n,t){ done.push({n:n,v:n.nodeValue}); n.nodeValue=t; prune(); }
+  function attr(el){
+    ["placeholder","title","aria-label"].forEach(function(a){
+      var v=el.getAttribute&&el.getAttribute(a); if(!v) return;
+      var nv=AT[v]||v; AT_PARTS.forEach(function(p){ nv=nv.split(p[0]).join(p[1]); });
+      if(nv!==v){ done.push({e:el,a:a,v:v}); el.setAttribute(a,nv); }
+    });
+  }
+  function walk(root){
+    if(root.nodeType===3){ var p=root.parentElement; if(p&&!skipped(p)){ var t=tr(root.nodeValue); if(t!==null&&t!==root.nodeValue) setText(root,t); } return; }
+    if(root.nodeType!==1||skipped(root)) return;
+    attr(root);
+    root.querySelectorAll("[placeholder],[title],[aria-label]").forEach(function(e){ if(!skipped(e)) attr(e); });
+    var w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT), n, list=[];
+    while(n=w.nextNode()) list.push(n);
+    list.forEach(function(x){ var p=x.parentElement; if(!p||skipped(p)) return; var t=tr(x.nodeValue); if(t!==null&&t!==x.nodeValue) setText(x,t); });
+  }
+  function undo(){
+    for(var i=done.length-1;i>=0;i--){ var d=done[i]; if(d.n){ if(d.n.isConnected) d.n.nodeValue=d.v; } else if(d.e.isConnected) d.e.setAttribute(d.a,d.v); }
+    done=[];
+  }
+  function title(){ var t=document.title; if(L==="en"&&/^Opiniones — /.test(t)) document.title=t.replace(/^Opiniones/,"Opinions"); }
+  var obs=new MutationObserver(function(ms){
+    ms.forEach(function(m){
+      if(m.type==="attributes"){ if(!skipped(m.target)) attr(m.target); }
+      else if(m.type==="characterData") walk(m.target);
+      else m.addedNodes.forEach(walk);
+    });
+  });
+  var tObs=new MutationObserver(title), tEl=document.querySelector("title");
+  function translateOn(){
+    walk(document.body); title();
+    obs.observe(document.body,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:["placeholder","title","aria-label"]});
+    if(tEl) tObs.observe(tEl,{childList:true,characterData:true,subtree:true});
+  }
+  function translateOff(){ obs.disconnect(); tObs.disconnect(); undo(); }
+
+  /* volver a pintar todo lo que depende del idioma */
+  function repaint(){
+    var y=window.scrollY;
+    Object.assign(DIFF_LABEL,DIFF[L]);
+    buildStats();
+    window.dispatchEvent(new HashChangeEvent("hashchange"));
+    window.scrollTo({top:y,behavior:"instant"});
+  }
+
+  /* botón */
+  var sw=document.createElement("div");
+  sw.className="lang-sw"; sw.setAttribute("role","group"); sw.setAttribute("data-i18n-skip","");
+  function paintSwitch(){
+    sw.setAttribute("aria-label",L==="en"?"Language":"Idioma");
+    sw.innerHTML=["es","en"].map(function(k){ return '<button type="button" data-l="'+k+'"'+(k===L?' class="on" aria-pressed="true"':' aria-pressed="false"')+'>'+k.toUpperCase()+'</button>'; }).join("");
+  }
+  paintSwitch(); document.body.appendChild(sw);
+  var busy=false, want=null;
+  sw.addEventListener("click",function(e){
+    var b=e.target.closest("button"); if(!b) return;
+    if(busy){ want=b.dataset.l; return; }
+    if(b.dataset.l!==L) go(b.dataset.l);
+  });
+  function go(nl){
+    busy=true;
+    var root=document.documentElement;
+    try{ localStorage.setItem("rootlog:lang",nl); }catch(x){}
+    if(location.search.indexOf("lang=")>=0){ var u=new URL(location.href); u.searchParams.delete("lang"); history.replaceState(null,"",u.pathname+u.search+u.hash); }
+    root.classList.add("i18n-swap");
+    if(L==="en") translateOff();
+    L=nl; window.__rootlogLang=nl; root.lang=nl;
+    paintSwitch();
+    if(L==="en") translateOn();
+    repaint();
+    document.querySelectorAll(".card,.folder").forEach(function(e){ e.style.animation="none"; });
+    setTimeout(function(){ root.classList.remove("i18n-swap"); busy=false; var n=want; want=null; if(n&&n!==L) go(n); },50);
+  }
+
+  /* arranque */
+  if(L==="en") translateOn();
+  repaint();
+  requestAnimationFrame(function(){ document.documentElement.classList.remove("i18n-wait"); });
 })();
 </script>
 <script>
