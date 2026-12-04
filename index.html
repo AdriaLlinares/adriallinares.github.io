@@ -269,6 +269,8 @@ body.art-mode .sorts,body.art-mode .views{display:none}
 .lang-sw button:hover{color:var(--text); background:var(--surface-2)}
 .lang-sw button.on{color:var(--bg); background:var(--text)}
 .lang-note{margin:28px 0 0; padding:10px 14px; border:1px solid var(--border); border-radius:8px; background:var(--surface); font-size:.86rem; color:var(--dim)}
+.comments{margin:48px 0 0; padding-top:28px; border-top:1px solid var(--border)}
+.comments .cm-title{font-size:1rem; margin:0 0 16px; color:var(--dim); font-weight:600; letter-spacing:.02em}
 </style>
 </head>
 <body>
@@ -2011,7 +2013,9 @@ ${i}
       +'<h1 class="title">'+esc(P(a,"title"))+'</h1>'
       +'<div class="metabar"><div class="mcell"><div class="k">Fecha</div><div class="v">'+fdES(a.date)+'</div></div><div class="mcell"><div class="k">Lectura</div><div class="v">'+mins(P(a,"md"))+' min</div></div></div></header>'
       +(function(){ var l=window.__rootlogLang||"es"; return (!a["md_"+l]&&(a.lang||"es")!==l)?'<p class="lang-note" data-i18n-skip>'+(l==="es"?"Esta opinión solo está disponible en inglés.":"This opinion is only available in Spanish.")+'</p>':''; })()+'<article class="art-body">'+body+'</article>'+(tags?'<div class="wu-tags">'+tags+'</div>':'')
+      +comments()
       +'<footer class="doc"><a href="#'+KEY+'">← volver a Opiniones</a></footer>';
+    loadComments(a);
     doc.querySelectorAll("pre code").forEach(function(b){ try{ hljs.highlightElement(b); }catch(e){} });
     doc.querySelectorAll("article img").forEach(function(img){ img.addEventListener("click",function(){ openLightbox(img.currentSrc||img.src); }); });
     var bk=document.getElementById("wu-back"); if(bk){ bk.href="#"+KEY; bk.textContent="← Opiniones"; }
@@ -2020,6 +2024,24 @@ ${i}
       if(window.__rootlogEnhance) window.__rootlogEnhance();
       var tb=document.querySelector(".toc .toc-back"); if(tb){ tb.href="#"+KEY; tb.textContent="← volver a Opiniones"; }
     },80);
+  }
+
+  /* comentarios con giscus (se guardan como GitHub Discussions del repo). Sin categoryId no se muestran. */
+  var GISCUS={ repo:"AdriaLlinares/adriallinares.github.io", repoId:"R_kgDOTNof0g", category:"Announcements", categoryId:"DIC_kwDOTNof0s4DMrar" };
+  function comments(){
+    if(!GISCUS.categoryId) return "";
+    var es=(window.__rootlogLang||"es")==="es";
+    return '<section class="comments" data-i18n-skip><h2 class="cm-title">'+(es?"Comentarios":"Comments")+'</h2><div id="giscus-box"></div></section>';
+  }
+  function loadComments(a){
+    var box=document.getElementById("giscus-box"); if(!box) return;
+    var sc=document.createElement("script");
+    sc.src="https://giscus.app/client.js"; sc.async=true; sc.crossOrigin="anonymous";
+    var o={ "repo":GISCUS.repo, "repo-id":GISCUS.repoId, "category":GISCUS.category, "category-id":GISCUS.categoryId,
+      "mapping":"specific", "term":a.slug, "strict":"1", "reactions-enabled":"1", "emit-metadata":"0",
+      "input-position":"top", "theme":"transparent_dark", "lang":(window.__rootlogLang||"es")==="en"?"en":"es", "loading":"lazy" };
+    Object.keys(o).forEach(function(k){ sc.setAttribute("data-"+k,o[k]); });
+    box.appendChild(sc);
   }
 
   function route(){
