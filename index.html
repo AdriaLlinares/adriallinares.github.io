@@ -270,6 +270,10 @@ body.art-mode .sorts,body.art-mode .views{display:none}
 .lang-sw button.on{color:var(--bg); background:var(--text)}
 .lang-note{margin:28px 0 0; padding:10px 14px; border:1px solid var(--border); border-radius:8px; background:var(--surface); font-size:.86rem; color:var(--dim)}
 .comments{margin:48px 0 0; padding-top:28px; border-top:1px solid var(--border)}
+.comments .cm-head{display:flex; align-items:baseline; justify-content:space-between; gap:12px; flex-wrap:wrap; margin:0 0 16px}
+.comments .cm-head .cm-title{margin:0}
+.comments .cm-gh{font-size:.8rem; color:var(--dim); text-decoration:none}
+.comments .cm-gh:hover{color:var(--text,#fff); text-decoration:underline}
 .comments .cm-title{font-size:1rem; margin:0 0 16px; color:var(--dim); font-weight:600; letter-spacing:.02em}
 </style>
 </head>
@@ -2031,18 +2035,24 @@ ${i}
   function comments(){
     if(!GISCUS.categoryId) return "";
     var es=(window.__rootlogLang||"es")==="es";
-    return '<section class="comments" data-i18n-skip><h2 class="cm-title">'+(es?"Comentarios":"Comments")+'</h2><div id="giscus-box"></div></section>';
+    return '<section class="comments" data-i18n-skip><div class="cm-head"><h2 class="cm-title">'+(es?"Comentarios":"Comments")+'</h2><a class="cm-gh" id="cm-gh" target="_blank" rel="noopener" hidden title="'+(es?"Abre la discusión en GitHub: ahí puedes editar o eliminar tus comentarios desde el menú ··· de cada uno":"Opens the discussion on GitHub: edit or delete your comments from the ··· menu on each one")+'">'+(es?"Editar o eliminar comentarios ↗":"Edit or delete comments ↗")+'</a></div><div id="giscus-box"></div></section>';
   }
   function loadComments(a){
     var box=document.getElementById("giscus-box"); if(!box) return;
     var sc=document.createElement("script");
     sc.src="https://giscus.app/client.js"; sc.async=true; sc.crossOrigin="anonymous";
     var o={ "repo":GISCUS.repo, "repo-id":GISCUS.repoId, "category":GISCUS.category, "category-id":GISCUS.categoryId,
-      "mapping":"specific", "term":a.slug, "strict":"1", "reactions-enabled":"1", "emit-metadata":"0",
+      "mapping":"specific", "term":a.slug, "strict":"1", "reactions-enabled":"1", "emit-metadata":"1",
       "input-position":"top", "theme":"transparent_dark", "lang":(window.__rootlogLang||"es")==="en"?"en":"es", "loading":"lazy" };
     Object.keys(o).forEach(function(k){ sc.setAttribute("data-"+k,o[k]); });
     box.appendChild(sc);
   }
+
+  window.addEventListener("message",function(e){
+    if(e.origin!=="https://giscus.app"||!e.data||!e.data.giscus) return;
+    var d=e.data.giscus.discussion, l=document.getElementById("cm-gh");
+    if(l&&d&&d.url&&/^https:\/\/github\.com\//.test(d.url)){ l.href=d.url; l.hidden=false; }
+  });
 
   function route(){
     var s=cur();
