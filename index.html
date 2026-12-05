@@ -1956,7 +1956,7 @@ ${i}
   var ARTS=(window.ARTICLES_DATA||[]).slice().sort(function(a,b){ return (b.date||"").localeCompare(a.date||""); });
   if(!ARTS.length) return;
   var KEY="opiniones";
-  function nOp(n){ return n===1?"1 opinión":n+" opiniones"; }
+  function nOp(n){ return n===1?"1 reflexión":n+" reflexiones"; }
   var DOC_SVG='<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M7 3.5h7l4 4V19a1.5 1.5 0 0 1-1.5 1.5h-9A1.5 1.5 0 0 1 6 19V5A1.5 1.5 0 0 1 7.5 3.5z"/><path d="M14 3.5V8h4M9 12h6M9 15.5h6"/></svg>';
   function P(a,f){ var l=window.__rootlogLang||"es"; return a[f+"_"+l]||a[f]; }
   function find(slug){ return ARTS.find(function(a){ return a.slug===slug; }); }
@@ -1969,12 +1969,14 @@ ${i}
     var html=baseFolders(), last=ARTS[0];
     var card='<a class="folder art-folder" href="#'+KEY+'">'
       +'<div class="fd-top">'+DOC_SVG+'<span class="fd-n">'+nOp(ARTS.length)+'</span></div>'
-      +'<div class="fd-name">Opiniones</div>'
+      +'<div class="fd-name">Mis reflexiones</div>'
       +'<div class="fd-foot"><span>Experiencias y puntos de vista</span><span>Última: '+esc(P(last,"title"))+'</span></div></a>';
     return html.replace(/<\/div>$/, card+'</div>');
   };
   var baseGrid=renderGrid;
   renderGrid=function(){
+    /* con #opiniones en la URL, cualquier repintado de la portada debe mostrar la lista de reflexiones */
+    if(cur()===KEY){ showList(); return; }
     baseGrid.apply(this,arguments);
     if(document.body.classList.contains("at-root")){
       var m=WRITEUPS.length;
@@ -1986,7 +1988,7 @@ ${i}
   function card(a){
     var tags=(a.tags||[]).slice(0,4).map(function(t){ return '<span class="tag">#'+esc(t)+'</span>'; }).join("");
     return '<a class="card art-card" href="#'+encodeURIComponent(a.slug)+'">'
-      +'<div class="c-top"><span class="art-k">Opinión</span><span class="art-d">'+fdES(a.date)+' · '+mins(P(a,"md"))+' min</span></div>'
+      +'<div class="c-top"><span class="art-k">Reflexión</span><span class="art-d">'+fdES(a.date)+' · '+mins(P(a,"md"))+' min</span></div>'
       +'<div class="c-name">'+esc(P(a,"title"))+'</div>'
       +'<p class="c-sum">'+esc(P(a,"summary")||"")+'</p>'
       +'<div class="tags">'+tags+'</div></a>';
@@ -1997,11 +1999,11 @@ ${i}
     var g=document.getElementById("graph"); if(g) g.hidden=true;
     var grid=document.getElementById("grid"); grid.hidden=false;
     var pf=document.getElementById("profile"); if(pf){ pf.hidden=true; pf.innerHTML=""; pf.dataset.plat=""; }
-    document.getElementById("count").innerHTML='<a href="#">Carpetas</a><span class="sep">/</span><b>Opiniones</b><span class="sep">·</span>'+nOp(ARTS.length);
+    document.getElementById("count").innerHTML='<a href="#">Carpetas</a><span class="sep">/</span><b>Mis reflexiones</b><span class="sep">·</span>'+nOp(ARTS.length);
     grid.innerHTML=ARTS.map(card).join("");
     grid.querySelectorAll(".card").forEach(function(el,i){ el.style.animationDelay=Math.min(i*35,300)+"ms"; });
-    document.getElementById("brand").textContent="~/rootlog/opiniones";
-    document.title="Opiniones — rootlog";
+    document.getElementById("brand").textContent="~/rootlog/reflexiones";
+    document.title="Mis reflexiones — rootlog";
   }
 
   /* página de una opinión */
@@ -2011,22 +2013,22 @@ ${i}
     var doc=document.getElementById("doc"); document.title=P(a,"title")+" — rootlog";
     var body;
     try{ body=marked.parse(normalizeObsidian(P(a,"md")||"")); if(window.DOMPurify) body=DOMPurify.sanitize(body,{ADD_ATTR:["width","target"]}); }
-    catch(e){ body='<p>Error al mostrar la opinión.</p>'; }
+    catch(e){ body='<p>Error al mostrar la reflexión.</p>'; }
     var tags=(a.tags||[]).map(function(t){ return '<span class="wu-tag">#'+esc(t)+'</span>'; }).join("");
-    doc.innerHTML='<header class="doc"><div class="eyebrow"><a class="art-k" href="#'+KEY+'">Opinión</a></div>'
+    doc.innerHTML='<header class="doc"><div class="eyebrow"><a class="art-k" href="#'+KEY+'">Reflexión</a></div>'
       +'<h1 class="title">'+esc(P(a,"title"))+'</h1>'
       +'<div class="metabar"><div class="mcell"><div class="k">Fecha</div><div class="v">'+fdES(a.date)+'</div></div><div class="mcell"><div class="k">Lectura</div><div class="v">'+mins(P(a,"md"))+' min</div></div></div></header>'
-      +(function(){ var l=window.__rootlogLang||"es"; return (!a["md_"+l]&&(a.lang||"es")!==l)?'<p class="lang-note" data-i18n-skip>'+(l==="es"?"Esta opinión solo está disponible en inglés.":"This opinion is only available in Spanish.")+'</p>':''; })()+'<article class="art-body">'+body+'</article>'+(tags?'<div class="wu-tags">'+tags+'</div>':'')
+      +(function(){ var l=window.__rootlogLang||"es"; return (!a["md_"+l]&&(a.lang||"es")!==l)?'<p class="lang-note" data-i18n-skip>'+(l==="es"?"Esta reflexión solo está disponible en inglés.":"This reflection is only available in Spanish.")+'</p>':''; })()+'<article class="art-body">'+body+'</article>'+(tags?'<div class="wu-tags">'+tags+'</div>':'')
       +comments()
-      +'<footer class="doc"><a href="#'+KEY+'">← volver a Opiniones</a></footer>';
+      +'<footer class="doc"><a href="#'+KEY+'">← volver a Mis reflexiones</a></footer>';
     loadComments(a);
     doc.querySelectorAll("pre code").forEach(function(b){ try{ hljs.highlightElement(b); }catch(e){} });
     doc.querySelectorAll("article img").forEach(function(img){ img.addEventListener("click",function(){ openLightbox(img.currentSrc||img.src); }); });
-    var bk=document.getElementById("wu-back"); if(bk){ bk.href="#"+KEY; bk.textContent="← Opiniones"; }
+    var bk=document.getElementById("wu-back"); if(bk){ bk.href="#"+KEY; bk.textContent="← Mis reflexiones"; }
     var acts=document.getElementById("wu-actions"); if(acts) acts.innerHTML="";
     setTimeout(function(){
       if(window.__rootlogEnhance) window.__rootlogEnhance();
-      var tb=document.querySelector(".toc .toc-back"); if(tb){ tb.href="#"+KEY; tb.textContent="← volver a Opiniones"; }
+      var tb=document.querySelector(".toc .toc-back"); if(tb){ tb.href="#"+KEY; tb.textContent="← volver a Mis reflexiones"; }
     },80);
   }
 
@@ -2094,7 +2096,7 @@ ${i}
   var EX={
     "Registro de máquinas comprometidas en HackTheBox, TryHackMe y VulnHub. Metodología, notas y lecciones de cada objetivo.":"A log of the machines I've compromised on HackTheBox, TryHackMe and VulnHub. Methodology, notes and lessons from every target.",
     "rooteadas":"rooted","Lista":"List","Grafo":"Graph","Carpetas":"Folders","Recientes":"Recent","Dificultad":"Difficulty",
-    "Opiniones":"Opinions","Opinión":"Opinion","Experiencias y puntos de vista":"Experiences and points of view",
+    "Mis reflexiones":"My reflections","Reflexión":"Reflection","Experiencias y puntos de vista":"Experiences and points of view",
     "Soy":"I'm",", técnico en ciberseguridad. Aquí documento las máquinas que voy rooteando para practicar y compartir metodología.":", a cybersecurity technician. Here I document the machines I root to practice and share my methodology.",
     "Contacto":"Contact","Certificaciones":"Certifications","Volver arriba ↑":"Back to top ↑",
     "Otro":"Other","Fecha":"Date","Lectura":"Reading time","SO":"OS","Empezada":"Started","Acabada":"Finished","Contenido":"Contents",
@@ -2107,7 +2109,7 @@ ${i}
     [/^(\d+) máquinas?$/,function(m,n){ return n+(n==="1"?" machine":" machines"); }],
     [/^(\d+) rooteadas?$/,function(m,n){ return n+" rooted"; }],
     [/^(\d+) carpetas?$/,function(m,n){ return n+(n==="1"?" folder":" folders"); }],
-    [/^(\d+) opini(?:ón|ones)$/,function(m,n){ return n+(n==="1"?" opinion":" opinions"); }],
+    [/^(\d+) reflexi(?:ón|ones)$/,function(m,n){ return n+(n==="1"?" reflection":" reflections"); }],
     [/^(\d+) resultados? en todas las carpetas$/,function(m,n){ return n+(n==="1"?" result":" results")+" across all folders"; }],
     [/^Últim[ao]: ([\s\S]+)$/,function(m,x){ return "Latest: "+x; }],
     [/^← volver a (.+)$/,function(m,x){ return "← back to "+(EX[x]||x); }],
@@ -2162,7 +2164,7 @@ ${i}
     for(var i=done.length-1;i>=0;i--){ var d=done[i]; if(d.n){ if(d.n.isConnected) d.n.nodeValue=d.v; } else if(d.e.isConnected) d.e.setAttribute(d.a,d.v); }
     done=[];
   }
-  function title(){ var t=document.title; if(L==="en"&&/^Opiniones — /.test(t)) document.title=t.replace(/^Opiniones/,"Opinions"); }
+  function title(){ var t=document.title; if(L==="en"&&/^Mis reflexiones — /.test(t)) document.title=t.replace(/^Mis reflexiones/,"My reflections"); }
   var obs=new MutationObserver(function(ms){
     ms.forEach(function(m){
       if(m.type==="attributes"){ if(!skipped(m.target)) attr(m.target); }
