@@ -2018,7 +2018,7 @@ ${i}
     doc.innerHTML='<header class="doc"><div class="eyebrow"><a class="art-k" href="#'+KEY+'">Reflexión</a></div>'
       +'<h1 class="title">'+esc(P(a,"title"))+'</h1>'
       +'<div class="metabar"><div class="mcell"><div class="k">Fecha</div><div class="v">'+fdES(a.date)+'</div></div><div class="mcell"><div class="k">Lectura</div><div class="v">'+mins(P(a,"md"))+' min</div></div></div></header>'
-      +(function(){ var l=window.__rootlogLang||"es"; return (!a["md_"+l]&&(a.lang||"es")!==l)?'<p class="lang-note" data-i18n-skip>'+(l==="es"?"Esta reflexión solo está disponible en inglés.":"This reflection is only available in Spanish.")+'</p>':''; })()+'<article class="art-body">'+body+'</article>'+(tags?'<div class="wu-tags">'+tags+'</div>':'')
+      +(function(){ var l=window.__rootlogLang||"es"; return (!a["md_"+l]&&(a.lang||"es")!==l)?'<p class="lang-note" data-i18n-skip>'+(l==="es"?"Esta reflexión solo está disponible en inglés.":"This post is only available in Spanish.")+'</p>':''; })()+'<article class="art-body">'+body+'</article>'+(tags?'<div class="wu-tags">'+tags+'</div>':'')
       +comments()
       +'<footer class="doc"><a href="#'+KEY+'">← volver a Mis reflexiones</a></footer>';
     loadComments(a);
@@ -2099,7 +2099,7 @@ ${i}
   var EX={
     "Registro de máquinas comprometidas en HackTheBox, TryHackMe y VulnHub. Metodología, notas y lecciones de cada objetivo.":"A log of the machines I've compromised on HackTheBox, TryHackMe and VulnHub. Methodology, notes and lessons from every target.",
     "rooteadas":"rooted","Lista":"List","Grafo":"Graph","Carpetas":"Folders","Recientes":"Recent","Dificultad":"Difficulty",
-    "Mis reflexiones":"My reflections","Reflexión":"Reflection","Experiencias y puntos de vista":"Experiences and points of view",
+    "Mis reflexiones":"My thoughts","Reflexión":"Thought","Experiencias y puntos de vista":"Experiences and points of view",
     "Soy":"I'm",", técnico en ciberseguridad. Aquí documento las máquinas que voy rooteando para practicar y compartir metodología.":", a cybersecurity technician. Here I document the machines I root to practice and share my methodology.",
     "Contacto":"Contact","Certificaciones":"Certifications","Volver arriba ↑":"Back to top ↑",
     "Otro":"Other","Fecha":"Date","Lectura":"Reading time","SO":"OS","Empezada":"Started","Acabada":"Finished","Contenido":"Contents",
@@ -2112,7 +2112,7 @@ ${i}
     [/^(\d+) máquinas?$/,function(m,n){ return n+(n==="1"?" machine":" machines"); }],
     [/^(\d+) rooteadas?$/,function(m,n){ return n+" rooted"; }],
     [/^(\d+) carpetas?$/,function(m,n){ return n+(n==="1"?" folder":" folders"); }],
-    [/^(\d+) reflexi(?:ón|ones)$/,function(m,n){ return n+(n==="1"?" reflection":" reflections"); }],
+    [/^(\d+) reflexi(?:ón|ones)$/,function(m,n){ return n+(n==="1"?" thought":" thoughts"); }],
     [/^(\d+) resultados? en todas las carpetas$/,function(m,n){ return n+(n==="1"?" result":" results")+" across all folders"; }],
     [/^Últim[ao]: ([\s\S]+)$/,function(m,x){ return "Latest: "+x; }],
     [/^← volver a (.+)$/,function(m,x){ return "← back to "+(EX[x]||x); }],
@@ -2167,7 +2167,7 @@ ${i}
     for(var i=done.length-1;i>=0;i--){ var d=done[i]; if(d.n){ if(d.n.isConnected) d.n.nodeValue=d.v; } else if(d.e.isConnected) d.e.setAttribute(d.a,d.v); }
     done=[];
   }
-  function title(){ var t=document.title; if(L==="en"&&/^Mis reflexiones — /.test(t)) document.title=t.replace(/^Mis reflexiones/,"My reflections"); }
+  function title(){ var t=document.title; if(L==="en"&&/^Mis reflexiones — /.test(t)) document.title=t.replace(/^Mis reflexiones/,"My thoughts"); }
   var obs=new MutationObserver(function(ms){
     ms.forEach(function(m){
       if(m.type==="attributes"){ if(!skipped(m.target)) attr(m.target); }
