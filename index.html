@@ -1955,7 +1955,7 @@ ${i}
 (function(){
   var ARTS=(window.ARTICLES_DATA||[]).slice().sort(function(a,b){ return (b.date||"").localeCompare(a.date||""); });
   if(!ARTS.length) return;
-  var KEY="opiniones";
+  var KEY="reflexiones";
   function nOp(n){ return n===1?"1 reflexión":n+" reflexiones"; }
   var DOC_SVG='<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M7 3.5h7l4 4V19a1.5 1.5 0 0 1-1.5 1.5h-9A1.5 1.5 0 0 1 6 19V5A1.5 1.5 0 0 1 7.5 3.5z"/><path d="M14 3.5V8h4M9 12h6M9 15.5h6"/></svg>';
   function P(a,f){ var l=window.__rootlogLang||"es"; return a[f+"_"+l]||a[f]; }
@@ -1975,7 +1975,7 @@ ${i}
   };
   var baseGrid=renderGrid;
   renderGrid=function(){
-    /* con #opiniones en la URL, cualquier repintado de la portada debe mostrar la lista de reflexiones */
+    /* con #reflexiones en la URL, cualquier repintado de la portada debe mostrar la lista de reflexiones */
     if(cur()===KEY){ showList(); return; }
     baseGrid.apply(this,arguments);
     if(document.body.classList.contains("at-root")){
@@ -2058,6 +2058,9 @@ ${i}
 
   function route(){
     var s=cur();
+    /* enlaces antiguos (#opiniones, #op-…) llevan a los nuevos */
+    if(s==="opiniones"){ location.replace("#"+KEY); return; }
+    if(/^op-/.test(s)&&!find(s)){ var n=find("reflexion-"+s.slice(3)); if(n){ location.replace("#"+n.slug); return; } }
     if(s===KEY){ showList(); window.scrollTo(0,0); return; }
     var a=find(s);
     if(a){ showArticle(a); window.scrollTo(0,0); return; }
