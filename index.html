@@ -154,7 +154,7 @@ h1.title{font-weight:600; font-size:clamp(2.1rem,6vw,2.9rem); letter-spacing:-.0
 .cstep .cs-n{display:none}
 .cstep .cs-l{font-size:.75rem; color:var(--faint-c)}
 .cstep.done .cs-l{color:var(--dim)}
-article{padding:28px 0 24px; font-size:1.05rem; line-height:1.75}
+article{padding:28px 0 24px; font-size:1.05rem; line-height:1.75; overflow-wrap:break-word}
 article h1{display:none}
 article h2{font-size:1.45rem; font-weight:600; letter-spacing:-.02em; margin:52px 0 14px; line-height:1.3; scroll-margin-top:24px}
 article h2:first-of-type{margin-top:8px}
@@ -240,6 +240,12 @@ article pre:hover .copy-btn{opacity:1}
   .metabar{gap:12px 24px}
 }
 @media (prefers-reduced-motion:reduce){*{animation:none!important; transition:none!important; scroll-behavior:auto}}
+/* el título viaja de la tarjeta al writeup y vuelve */
+::view-transition-group(titulo){animation-duration:.26s; animation-timing-function:cubic-bezier(.3,.1,.2,1)}
+::view-transition-old(titulo),::view-transition-new(titulo){width:100%; height:100%}
+::view-transition{background:var(--bg)}
+::view-transition-old(root){animation-duration:.09s}
+::view-transition-new(root){animation-duration:.19s; animation-delay:.07s}
 
 /* ---- máquinas activas (bloqueo por fecha) ---- */
 .lk-badge{display:inline-flex; align-items:center; gap:4px; font-family:var(--mono); font-size:.68rem; color:var(--medium); border:1px solid color-mix(in srgb,var(--medium) 35%,transparent); border-radius:99px; padding:1px 8px 1px 6px}
@@ -1765,6 +1771,7 @@ document.getElementById("fyear").textContent="© "+new Date().getFullYear();
 (function(){
   document.getElementById("brand").addEventListener("click",e=>{e.preventDefault();const b=document.querySelector('.views button[data-v="list"]');if(b)b.click();if(location.hash.replace(/^#/,""))location.hash="";else window.scrollTo({top:0,behavior:"smooth"});});
   document.getElementById("f-up").addEventListener("click",e=>{e.preventDefault();window.scrollTo({top:0,behavior:"smooth"});}); })();
+window.addEventListener("hashchange",e=>{if(window.__viaje)window.__viaje(e);}); /* va el primero: ver "El título viaja" al final */
 window.addEventListener("hashchange",router);
 router();
 </script>
@@ -2426,7 +2433,7 @@ ${i}
     fresh=true; setTimeout(function(){ fresh=false; },400);
   },true);
   window.addEventListener("hashchange",function(e){
-    if(!e.isTrusted) return;
+    if(!e.isTrusted&&!e.viaje) return;
     var k=key(), y=memo[k]||0, restore=!fresh&&LIST.test(k)&&y>0;
     cur=k; fresh=false;
     if(restore) setTimeout(function(){ if(key()===k) window.scrollTo({top:y,behavior:"instant"}); },0);
@@ -2482,6 +2489,54 @@ ${i}
   window.addEventListener("hashchange",onHash);
   window.addEventListener("scroll",onScroll,{passive:true});
   setTimeout(onHash,150);
+})();
+</script>
+<script>
+/* El título viaja: de la tarjeta a la cabecera del writeup, y de vuelta. Si el navegador no puede, se abre como siempre. */
+(function(){
+  if(!document.startViewTransition) return;
+  var calm=window.matchMedia("(prefers-reduced-motion:reduce)"), vt=null;
+  function slug(){ return decodeURIComponent((location.hash||"").replace(/^#/,"")).trim(); }
+  var prev=slug();
+  function cardName(s){
+    if(!s||listView.hidden) return null;
+    return [].slice.call(document.querySelectorAll("#grid .card")).filter(function(c){ return c.getAttribute("href")==="#"+encodeURIComponent(s); }).map(function(c){ return c.querySelector(".c-name"); })[0]||null;
+  }
+  function docTitle(){ return wuView.hidden?null:document.querySelector("#doc h1.title"); }
+  function inView(el){
+    if(!el) return false;
+    var b=el.getBoundingClientRect(), c=document.querySelector(".controls"), top=0;
+    if(!listView.hidden&&getComputedStyle(c).position==="sticky") top=c.getBoundingClientRect().bottom;
+    return b.height>0&&b.top>=top&&b.bottom<=window.innerHeight;
+  }
+  function lines(el){ var g=document.createRange(), t={}; g.selectNodeContents(el); [].forEach.call(g.getClientRects(),function(x){ t[Math.round(x.top)]=1; }); return Object.keys(t).length; }
+  function mark(el){ el.style.viewTransitionName="titulo"; el.style.width="fit-content"; }
+  function clear(el){ if(el){ el.style.viewTransitionName=""; el.style.width=""; } }
+
+  window.__viaje=function(e){
+    if(!e.isTrusted) return;
+    var to=slug(), from=prev; prev=to;
+    if(vt){ vt.skipTransition(); return; }
+    if(calm.matches||document.hidden) return;
+    var back=!wuView.hidden, a=back?docTitle():cardName(to);
+    if(!inView(a)) return;
+    /* se frena el cambio de página un instante, para que el navegador guarde cómo estaba todo */
+    e.stopImmediatePropagation();
+    var n=lines(a), b=null; mark(a);
+    vt=document.startViewTransition(function(){
+      clear(a);
+      var ev=new HashChangeEvent("hashchange",{oldURL:e.oldURL,newURL:e.newURL}); ev.viaje=true;
+      window.dispatchEvent(ev);
+      if(back) document.querySelectorAll("#grid .card").forEach(function(c){ c.style.animation="none"; });
+      return new Promise(function(ok){ setTimeout(ok,0); }).then(function(){
+        b=back?cardName(from):docTitle();
+        if(inView(b)&&lines(b)===n) mark(b); else b=null;
+      });
+    });
+    vt.ready.catch(function(){});
+    vt.updateCallbackDone.catch(function(){});
+    vt.finished.catch(function(){}).then(function(){ clear(b); vt=null; });
+  };
 })();
 </script>
 
