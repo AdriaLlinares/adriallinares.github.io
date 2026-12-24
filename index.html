@@ -17,12 +17,13 @@
 <meta property="og:image:height" content="630">
 <meta property="og:locale" content="es_ES">
 <meta name="twitter:card" content="summary_large_image">
-<script>(function(){var l=null;try{var q=new URLSearchParams(location.search).get("lang");if(q==="es"||q==="en"){l=q;localStorage.setItem("rootlog:lang",q);}else{l=localStorage.getItem("rootlog:lang");}}catch(e){}if(l!=="es"&&l!=="en")l=(navigator.language||"en").toLowerCase().indexOf("es")===0?"es":"en";window.__rootlogLang=l;document.documentElement.lang=l;document.documentElement.classList.add("i18n-wait");setTimeout(function(){document.documentElement.classList.remove("i18n-wait");},2000);})();</script>
+<script>(function(){var l=null;try{var q=new URLSearchParams(location.search).get("lang");if(q==="es"||q==="en"){l=q;localStorage.setItem("rootlog:lang",q);}else{l=localStorage.getItem("rootlog:lang");}}catch(e){}if(l!=="es"&&l!=="en")l=(navigator.language||"en").toLowerCase().indexOf("es")===0?"es":"en";window.__rootlogLang=l;document.documentElement.lang=l;if(l==="en"||location.hash.length>1)document.documentElement.classList.add("i18n-wait");setTimeout(function(){document.documentElement.classList.remove("i18n-wait");},2000);})();</script>
 <style>html.i18n-wait body{opacity:0} html.i18n-swap *,html.i18n-swap *::before,html.i18n-swap *::after{animation:none!important;transition:none!important}</style>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%230F1012' stroke='%2334363C'/%3E%3Cpath d='M8 10h4l3 3-3 3H8z' fill='%23ECECEE'/%3E%3Crect x='16' y='20' width='9' height='2.4' rx='1' fill='%238E9097'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" media="print" onload="this.media='all'">
+<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap"></noscript>
 <style>
 /* ===== tema de resaltado (highlight.js) ===== */
 pre code.hljs{display:block;overflow-x:auto;padding:1em}code.hljs{padding:3px 5px}.hljs{color:#abb2bf;background:#282c34}.hljs-comment,.hljs-quote{color:#5c6370;font-style:italic}.hljs-doctag,.hljs-formula,.hljs-keyword{color:#c678dd}.hljs-deletion,.hljs-name,.hljs-section,.hljs-selector-tag,.hljs-subst{color:#e06c75}.hljs-literal{color:#56b6c2}.hljs-addition,.hljs-attribute,.hljs-meta .hljs-string,.hljs-regexp,.hljs-string{color:#98c379}.hljs-attr,.hljs-number,.hljs-selector-attr,.hljs-selector-class,.hljs-selector-pseudo,.hljs-template-variable,.hljs-type,.hljs-variable{color:#d19a66}.hljs-bullet,.hljs-link,.hljs-meta,.hljs-selector-id,.hljs-symbol,.hljs-title{color:#61aeee}.hljs-built_in,.hljs-class .hljs-title,.hljs-title.class_{color:#e6c07b}.hljs-emphasis{font-style:italic}.hljs-strong{font-weight:700}.hljs-link{text-decoration:underline}
@@ -324,7 +325,7 @@ body:not(.at-root) .grid{padding-top:14px}
 .comments .cm-title{font-size:1rem; margin:0 0 16px; color:var(--dim); font-weight:600; letter-spacing:.02em}
 </style>
 </head>
-<body>
+<body class="at-root">
 <div id="view-list">
   <header class="site"><div class="wrap">
     <a class="brand" id="brand" href="#" title="Volver al inicio">~/rootlog</a>
