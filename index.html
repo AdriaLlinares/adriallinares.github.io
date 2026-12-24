@@ -312,10 +312,13 @@ body:not(.at-root) .grid{padding-top:14px}
 @media(max-width:560px){.who{font-size:.95rem} .who b{display:block; font-size:1.05rem} .who i{display:none} .count-row{flex-wrap:wrap} body.in-folder .ctl{margin-left:-9px}}
 
 /* ---- idioma ---- */
-.lang-sw{position:absolute; top:14px; right:16px; z-index:60; display:flex; gap:2px; padding:3px; border:1px solid var(--border); border-radius:8px; background:color-mix(in srgb,var(--bg) 85%,transparent); -webkit-backdrop-filter:blur(6px); backdrop-filter:blur(6px)}
-.lang-sw button{font-family:var(--mono); font-size:.72rem; color:var(--dim); background:none; border:none; padding:3px 8px; border-radius:5px; cursor:pointer; transition:background .15s,color .15s}
-.lang-sw button:hover{color:var(--text); background:var(--surface-2)}
-.lang-sw button.on{color:var(--bg); background:var(--text)}
+.lang-sw{position:absolute; top:14px; right:16px; z-index:60}
+.lang-sw button{display:flex; align-items:center; justify-content:space-between; gap:6px; width:100%; font-family:var(--mono); font-size:.74rem; line-height:1; color:var(--text); background:var(--bg); border:1px solid var(--border); border-radius:8px; padding:8px 10px; cursor:pointer; transition:background .15s,border-color .15s}
+.lang-sw button:hover,.lang-sw button[aria-expanded="true"]{background:var(--surface-2)}
+.lang-sw svg{color:var(--dim)}
+.lang-sw button[aria-expanded="true"] svg{transform:rotate(180deg)}
+.lang-sw .ls-other{position:absolute; top:calc(100% + 4px); left:0; right:0}
+.lang-sw .ls-other[hidden]{display:none}
 .lang-note{margin:28px 0 0; padding:10px 14px; border:1px solid var(--border); border-radius:8px; background:var(--surface); font-size:.86rem; color:var(--dim)}
 .comments{margin:48px 0 0; padding-top:28px; border-top:1px solid var(--border)}
 .comments .cm-head{display:flex; align-items:baseline; justify-content:space-between; gap:12px; flex-wrap:wrap; margin:0 0 16px}
@@ -2254,17 +2257,26 @@ router();
   /* botón */
   var sw=document.createElement("div");
   sw.className="lang-sw"; sw.setAttribute("role","group"); sw.setAttribute("data-i18n-skip","");
+  var NAME={es:"Español",en:"English"};
+  /* desplegable: se ve el idioma actual y, al abrirlo, el otro */
   function paintSwitch(){
+    var o=L==="en"?"es":"en";
     sw.setAttribute("aria-label",L==="en"?"Language":"Idioma");
-    sw.innerHTML=["es","en"].map(function(k){ return '<button type="button" data-l="'+k+'"'+(k===L?' class="on" aria-pressed="true"':' aria-pressed="false"')+'>'+k.toUpperCase()+'</button>'; }).join("");
+    sw.innerHTML='<button type="button" class="ls-now" aria-expanded="false" aria-label="'+(L==="en"?"Language: ":"Idioma: ")+NAME[L]+'">'+L.toUpperCase()
+      +'<svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>'
+      +'<button type="button" class="ls-other" data-l="'+o+'" lang="'+o+'" aria-label="'+NAME[o]+'" hidden>'+o.toUpperCase()+'</button>';
   }
+  function menu(open){ sw.querySelector(".ls-now").setAttribute("aria-expanded",open?"true":"false"); sw.querySelector(".ls-other").hidden=!open; }
+  function isOpen(){ return !sw.querySelector(".ls-other").hidden; }
   paintSwitch(); document.body.appendChild(sw);
-  var busy=false, want=null;
+  var busy=false;
   sw.addEventListener("click",function(e){
-    var b=e.target.closest("button"); if(!b) return;
-    if(busy){ want=b.dataset.l; return; }
-    if(b.dataset.l!==L) go(b.dataset.l);
+    var b=e.target.closest("button"); if(!b||busy) return;
+    if(!b.dataset.l){ menu(!isOpen()); return; }
+    go(b.dataset.l); sw.querySelector(".ls-now").focus({preventScroll:true});
   });
+  document.addEventListener("pointerdown",function(e){ if(isOpen()&&!sw.contains(e.target)) menu(false); });
+  sw.addEventListener("keydown",function(e){ if(e.key==="Tab") setTimeout(function(){ if(!sw.contains(document.activeElement)) menu(false); },0); if(e.key==="Escape"&&isOpen()){ e.stopPropagation(); menu(false); sw.querySelector(".ls-now").focus({preventScroll:true}); } });
   function go(nl){
     busy=true;
     var root=document.documentElement;
@@ -2277,7 +2289,7 @@ router();
     if(L==="en") translateOn();
     repaint();
     document.querySelectorAll(".card,.folder").forEach(function(e){ e.style.animation="none"; });
-    setTimeout(function(){ root.classList.remove("i18n-swap"); busy=false; var n=want; want=null; if(n&&n!==L) go(n); },50);
+    setTimeout(function(){ root.classList.remove("i18n-swap"); busy=false; },50);
   }
 
   /* arranque */
