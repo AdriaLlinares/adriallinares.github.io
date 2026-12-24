@@ -18,7 +18,7 @@
 <meta property="og:locale" content="es_ES">
 <meta name="twitter:card" content="summary_large_image">
 <script>(function(){var l=null;try{var q=new URLSearchParams(location.search).get("lang");if(q==="es"||q==="en"){l=q;localStorage.setItem("rootlog:lang",q);}else{l=localStorage.getItem("rootlog:lang");}}catch(e){}if(l!=="es"&&l!=="en")l=(navigator.language||"en").toLowerCase().indexOf("es")===0?"es":"en";window.__rootlogLang=l;document.documentElement.lang=l;if(l==="en"||location.hash.length>1)document.documentElement.classList.add("i18n-wait");setTimeout(function(){document.documentElement.classList.remove("i18n-wait");},2000);})();</script>
-<style>html.i18n-wait body{opacity:0} html.i18n-swap *,html.i18n-swap *::before,html.i18n-swap *::after{animation:none!important;transition:none!important}</style>
+<style>html.i18n-wait body{opacity:0} html.i18n-swap :not(.lang-sw,.lang-sw *),html.i18n-swap *::before,html.i18n-swap *::after{animation:none!important;transition:none!important}</style>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%230F1012' stroke='%2334363C'/%3E%3Cpath d='M8 10h4l3 3-3 3H8z' fill='%23ECECEE'/%3E%3Crect x='16' y='20' width='9' height='2.4' rx='1' fill='%238E9097'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -312,13 +312,19 @@ body:not(.at-root) .grid{padding-top:14px}
 @media(max-width:560px){.who{font-size:.95rem} .who b{display:block; font-size:1.05rem} .who i{display:none} .count-row{flex-wrap:wrap} body.in-folder .ctl{margin-left:-9px}}
 
 /* ---- idioma ---- */
-.lang-sw{position:absolute; top:14px; right:16px; z-index:60}
-.lang-sw button{display:flex; align-items:center; justify-content:space-between; gap:6px; width:100%; font-family:var(--mono); font-size:.74rem; line-height:1; color:var(--text); background:var(--bg); border:1px solid var(--border); border-radius:8px; padding:8px 10px; cursor:pointer; transition:background .15s,border-color .15s}
-.lang-sw button:hover,.lang-sw button[aria-expanded="true"]{background:var(--surface-2)}
-.lang-sw svg{color:var(--dim)}
-.lang-sw button[aria-expanded="true"] svg{transform:rotate(180deg)}
-.lang-sw .ls-other{position:absolute; top:calc(100% + 4px); left:0; right:0}
-.lang-sw .ls-other[hidden]{display:none}
+.lang-sw{position:absolute; top:14px; right:16px; z-index:60; font-family:var(--mono); font-size:.74rem; line-height:1}
+.lang-sw button{display:flex; align-items:center; width:100%; font:inherit; color:var(--text); cursor:pointer}
+.ls-now{justify-content:space-between; gap:7px; padding:8px 10px; background:var(--surface); border:1px solid var(--border); border-radius:9px; transition:background .15s,border-color .15s,transform .15s}
+.ls-now:hover,.lang-sw.open .ls-now{background:var(--surface-2); border-color:var(--border-lit)}
+.ls-now:active{transform:scale(.96)}
+.ls-now svg{color:var(--dim); transition:transform .22s cubic-bezier(.3,.1,.2,1),color .15s}
+.lang-sw.open .ls-now svg{transform:rotate(180deg); color:var(--text)}
+.ls-menu{position:absolute; top:calc(100% + 6px); left:0; right:0; padding:3px; background:var(--surface); border:1px solid var(--border-lit); border-radius:10px; box-shadow:0 10px 28px rgba(0,0,0,.45); transform-origin:50% 0; opacity:0; visibility:hidden; transform:translateY(-8px) scale(.94); transition:opacity .13s,transform .16s cubic-bezier(.3,.1,.2,1),visibility 0s .16s}
+.lang-sw.open .ls-menu{opacity:1; visibility:visible; transform:none; transition:opacity .16s,transform .22s cubic-bezier(.2,.9,.3,1.15),visibility 0s}
+.ls-other{padding:7px 7px; background:none; border:none; border-radius:7px; color:var(--dim)!important; transition:background .15s,color .15s}
+.ls-other:hover,.ls-other:focus-visible{background:var(--surface-2); color:var(--text)!important}
+.ls-t.in{animation:lsIn .24s cubic-bezier(.3,.1,.2,1)}
+@keyframes lsIn{from{opacity:0; transform:translateY(7px)}}
 .lang-note{margin:28px 0 0; padding:10px 14px; border:1px solid var(--border); border-radius:8px; background:var(--surface); font-size:.86rem; color:var(--dim)}
 .comments{margin:48px 0 0; padding-top:28px; border-top:1px solid var(--border)}
 .comments .cm-head{display:flex; align-items:baseline; justify-content:space-between; gap:12px; flex-wrap:wrap; margin:0 0 16px}
@@ -2259,24 +2265,28 @@ router();
   sw.className="lang-sw"; sw.setAttribute("role","group"); sw.setAttribute("data-i18n-skip","");
   var NAME={es:"Español",en:"English"};
   /* desplegable: se ve el idioma actual y, al abrirlo, el otro */
-  function paintSwitch(){
-    var o=L==="en"?"es":"en";
+  sw.innerHTML='<button type="button" class="ls-now" aria-expanded="false"><span class="ls-t"></span><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button><div class="ls-menu"><button type="button" class="ls-other"></button></div>';
+  var now=sw.querySelector(".ls-now"), other=sw.querySelector(".ls-other");
+  function paintSwitch(anim){
     sw.setAttribute("aria-label",L==="en"?"Language":"Idioma");
-    sw.innerHTML='<button type="button" class="ls-now" aria-expanded="false" aria-label="'+(L==="en"?"Language: ":"Idioma: ")+NAME[L]+'">'+L.toUpperCase()
-      +'<svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>'
-      +'<button type="button" class="ls-other" data-l="'+o+'" lang="'+o+'" aria-label="'+NAME[o]+'" hidden>'+o.toUpperCase()+'</button>';
+    now.setAttribute("aria-label",(L==="en"?"Language: ":"Idioma: ")+NAME[L]);
+    var s=document.createElement("span"); s.className="ls-t"+(anim?" in":""); s.textContent=L.toUpperCase();
+    now.replaceChild(s,now.firstChild);
   }
-  function menu(open){ sw.querySelector(".ls-now").setAttribute("aria-expanded",open?"true":"false"); sw.querySelector(".ls-other").hidden=!open; }
-  function isOpen(){ return !sw.querySelector(".ls-other").hidden; }
-  paintSwitch(); document.body.appendChild(sw);
+  function paintOther(){ var o=L==="en"?"es":"en"; other.dataset.l=o; other.lang=o; other.textContent=o.toUpperCase(); other.setAttribute("aria-label",NAME[o]); }
+  function isOpen(){ return sw.classList.contains("open"); }
+  /* la opción se cambia al abrir, no al cerrar, para que no salte mientras se va */
+  function menu(open){ if(open) paintOther(); sw.classList.toggle("open",open); now.setAttribute("aria-expanded",open?"true":"false"); }
+  paintSwitch(); paintOther(); document.body.appendChild(sw);
   var busy=false;
   sw.addEventListener("click",function(e){
     var b=e.target.closest("button"); if(!b||busy) return;
-    if(!b.dataset.l){ menu(!isOpen()); return; }
-    go(b.dataset.l); sw.querySelector(".ls-now").focus({preventScroll:true});
+    if(b===now){ menu(!isOpen()); return; }
+    if(!isOpen()) return;
+    menu(false); go(b.dataset.l); now.focus({preventScroll:true});
   });
   document.addEventListener("pointerdown",function(e){ if(isOpen()&&!sw.contains(e.target)) menu(false); });
-  sw.addEventListener("keydown",function(e){ if(e.key==="Tab") setTimeout(function(){ if(!sw.contains(document.activeElement)) menu(false); },0); if(e.key==="Escape"&&isOpen()){ e.stopPropagation(); menu(false); sw.querySelector(".ls-now").focus({preventScroll:true}); } });
+  sw.addEventListener("keydown",function(e){ if(e.key==="Tab") setTimeout(function(){ if(!sw.contains(document.activeElement)) menu(false); },0); if(e.key==="Escape"&&isOpen()){ e.stopPropagation(); menu(false); now.focus({preventScroll:true}); } });
   function go(nl){
     busy=true;
     var root=document.documentElement;
@@ -2285,7 +2295,7 @@ router();
     root.classList.add("i18n-swap");
     if(L==="en") translateOff();
     L=nl; window.__rootlogLang=nl; root.lang=nl;
-    paintSwitch();
+    paintSwitch(true);
     if(L==="en") translateOn();
     repaint();
     document.querySelectorAll(".card,.folder").forEach(function(e){ e.style.animation="none"; });
