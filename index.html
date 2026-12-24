@@ -279,6 +279,31 @@ a.art-k:hover{text-decoration:underline; text-underline-offset:3px}
 .art-d{font-family:var(--mono); font-size:.72rem; color:var(--faint-c)}
 body.art-mode .sorts,body.art-mode .views{display:none}
 
+/* ---- cabecera: quién soy en la portada, compacta dentro de las carpetas ---- */
+h1.site-title a{color:inherit; text-decoration:none}
+.who{font-size:1.05rem; color:var(--dim); margin:0 0 10px}
+.who b{color:var(--text); font-weight:600}
+.who i{font-style:normal}
+.who span,.who a{white-space:nowrap}
+.who a{color:var(--text); text-decoration:none} .who a:hover{color:var(--cyan)}
+.fd-head{display:none}
+body.in-folder .brand,body.in-folder .who,body.in-folder .tagline{display:none}
+body.in-folder header.site{padding:22px 0 26px}
+body.in-folder h1.site-title{font-size:1.25rem; margin:0; letter-spacing:-.03em}
+body.in-folder .fd-head{display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:20px 32px; margin-top:34px}
+.fd-title{font-size:clamp(2rem,5vw,2.6rem); font-weight:600; letter-spacing:-.035em; line-height:1.05}
+.fd-sub{color:var(--dim); font-size:1.05rem; margin-top:10px} .fd-sub:empty{display:none}
+.fd-head .profile{margin:0; padding:0; border:0; flex-direction:row-reverse}
+/* dentro de una carpeta no se repite en cada tarjeta lo que ya dice la carpeta */
+body.in-folder .card .plat,body.in-folder .card .status.rooted,body.in-folder .card .art-k{display:none}
+body.in-folder .card .c-top:not(:has(.lk-badge,.status:not(.rooted),.art-d)){display:none}
+body.at-root.graph-on .count{visibility:hidden}
+.fd-foot span{min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+body:not(.at-root) .grid{padding-top:14px}
+.count,.sorts button{white-space:nowrap}
+@media(max-width:700px){.fd-head .profile{flex-direction:row}}
+@media(max-width:560px){.who{font-size:.95rem} .who b{display:block; font-size:1.05rem} .who i{display:none} .count-row{flex-wrap:wrap} body.in-folder .ctl{margin-left:-9px}}
+
 /* ---- idioma ---- */
 .lang-sw{position:absolute; top:14px; right:16px; z-index:60; display:flex; gap:2px; padding:3px; border:1px solid var(--border); border-radius:8px; background:color-mix(in srgb,var(--bg) 85%,transparent); -webkit-backdrop-filter:blur(6px); backdrop-filter:blur(6px)}
 .lang-sw button{font-family:var(--mono); font-size:.72rem; color:var(--dim); background:none; border:none; padding:3px 8px; border-radius:5px; cursor:pointer; transition:background .15s,color .15s}
@@ -297,9 +322,10 @@ body.art-mode .sorts,body.art-mode .views{display:none}
 <div id="view-list">
   <header class="site"><div class="wrap">
     <a class="brand" id="brand" href="#" title="Volver al inicio">~/rootlog</a>
-    <h1 class="site-title">rootlog<span class="cur">_</span></h1>
+    <h1 class="site-title"><a href="#">rootlog<span class="cur">_</span></a></h1>
+    <p class="who"><b>Adrià Llinares Arroyo</b><i> · </i><span>técnico en ciberseguridad</span> · <a href="https://certs.ine.com/a2c927a2-443c-4b20-9c7a-49460e28d562#acc.DMdROPgU" target="_blank" rel="noopener" title="Ver credencial verificada">eJPT ↗</a> · <a href="https://www.linkedin.com/in/adriallinaresarroyo" target="_blank" rel="noopener">LinkedIn ↗</a></p>
     <p class="tagline">Registro de máquinas comprometidas en HackTheBox, TryHackMe y VulnHub. Metodología, notas y lecciones de cada objetivo.</p>
-    <div class="stats" id="stats"></div>
+    <div class="fd-head"><div><h2 class="fd-title" id="fd-title"></h2><p class="fd-sub" id="fd-sub"></p></div><div id="profile" class="profile" hidden></div></div>
   </div></header>
   <main class="wrap">
     <div class="controls">
@@ -1621,7 +1647,7 @@ const dLabel=d=>DIFF_LABEL[norm(d)]||d, DIFF_KEY={easy:"facil",medium:"media",ha
 function buildStats(){
   const d=WRITEUPS, rooted=d.filter(x=>x.status==="rooted").length, by=p=>d.filter(x=>x.platform===p).length;
   const s=[["total",d.length,false],["rooteadas",rooted,true],["HackTheBox",by("HTB"),false],["TryHackMe",by("THM"),false],["VulnHub",by("VulnHub"),false]];
-  document.getElementById("stats").innerHTML=s.map(r=>'<div class="stat"><div class="n '+(r[2]?"gold":"")+'">'+String(r[1])+'</div><div class="l">'+r[0]+'</div></div>').join("");
+  const box=document.getElementById("stats"); if(box) box.innerHTML=s.map(r=>'<div class="stat"><div class="n '+(r[2]?"gold":"")+'">'+String(r[1])+'</div><div class="l">'+r[0]+'</div></div>').join("");
 }
 function uniq(k){ return [...new Set(WRITEUPS.map(x=>x[k]).filter(Boolean))]; }
 function buildFilters(){
@@ -1662,23 +1688,25 @@ function folders(){
     return '<a class="folder'+(l.length?"":" empty-f")+'" href="#'+p[0].toLowerCase()+'" style="--pc:'+EDGE[p[0]]+'">'
       +'<div class="fd-top"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M3 7.5A1.5 1.5 0 0 1 4.5 6h4.38a1.5 1.5 0 0 1 1.06.44L11.5 8h8A1.5 1.5 0 0 1 21 9.5v8a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 17.5z"/></svg><span class="fd-n">'+plural(l.length,"máquina")+'</span></div>'
       +'<div class="fd-name">'+p[1]+'</div>'
-      +'<div class="fd-foot">'+(l.length?'<span>'+plural(r,"rooteada")+'</span><span>Última: '+esc(l[0].title)+'</span>':'<span>Vacía por ahora</span>')+'</div></a>';}).join("")+'</div>';
+      +'<div class="fd-foot">'+(l.length?(r<l.length?'<span>'+plural(r,"rooteada")+'</span>':"")+'<span>Última: '+esc(l[0].title)+'</span>':'<span>Vacía por ahora</span>')+'</div></a>';}).join("")+'</div>';
 }
 function renderGrid(){
   const atRoot=!STATE.plat&&!STATE.q;
   document.body.classList.toggle("at-root",atRoot);
+  document.body.classList.toggle("in-folder",!!STATE.plat);
+  document.getElementById("fd-title").textContent=STATE.plat?pName(STATE.plat):""; document.getElementById("fd-sub").textContent="";
   const list=WRITEUPS.filter(matches),grid=document.getElementById("grid"),cnt=document.getElementById("count");
   if(window.renderGraph)window.renderGraph(list);
-  if(STATE.plat) cnt.innerHTML='<a href="#">Carpetas</a><span class="sep">/</span><b>'+pName(STATE.plat)+'</b><span class="sep">·</span>'+plural(list.length,"máquina");
+  if(STATE.plat) cnt.innerHTML='<a href="#">← Carpetas</a><span class="sep">·</span>'+plural(list.length,"máquina");
   else if(STATE.q) cnt.textContent=plural(list.length,"resultado")+" en todas las carpetas";
-  else cnt.textContent=PLATS.length+" carpetas · "+plural(WRITEUPS.length,"máquina");
+  else cnt.textContent="Carpetas";
   if(atRoot){grid.innerHTML=folders();return;}
   if(!list.length){const vac=STATE.plat&&!WRITEUPS.some(w=>w.platform===STATE.plat);grid.innerHTML='<div class="empty"><h3>'+(vac?"Carpeta vacía":"Sin resultados")+'</h3><p>'+(vac?"Todavía no hay máquinas de "+pName(STATE.plat)+".":"Ninguna máquina coincide con el filtro.")+'</p></div>';return;}
   if(SORT==="diff"){const g={},ord=REV?DIFF_ORDER:DIFF_ORDER.slice().reverse();
     list.forEach(w=>{const k=DIFF_ORDER.includes(norm(w.difficulty))?norm(w.difficulty):"otra";(g[k]=g[k]||[]).push(w);});
     const isLk=w=>!!(w.locked||(w.active&&w.unlock&&new Date(w.unlock).getTime()>Date.now()));
     Object.keys(g).forEach(k=>g[k].sort((x,y)=>(isLk(x)-isLk(y))||x.title.localeCompare(y.title,"es",{sensitivity:"base",numeric:true})));
-    grid.innerHTML=ord.concat("otra").filter(k=>g[k]).map(k=>'<div class="dgroup" style="--dc:'+(DIFFCOLOR[k]||"var(--dim)")+'"><span>'+(DIFF_LABEL[k]||"Otra")+'</span><span class="dn">'+g[k].length+'</span></div>'+g[k].map(card).join("")).join("");}
+    grid.innerHTML=ord.concat("otra").filter(k=>g[k]).map(k=>g[k].map(card).join("")).join("");}
   else grid.innerHTML=(REV?list.slice().reverse():list).map(card).join("");
   grid.querySelectorAll(".card").forEach((el,i)=>el.style.animationDelay=Math.min(i*35,300)+"ms");
 }
@@ -2013,7 +2041,7 @@ ${i}
     var card='<a class="folder art-folder" href="#'+KEY+'">'
       +'<div class="fd-top">'+DOC_SVG+'<span class="fd-n">'+nOp(ARTS.length)+'</span></div>'
       +'<div class="fd-name">Mis reflexiones</div>'
-      +'<div class="fd-foot"><span>Experiencias y puntos de vista</span><span>Última: '+esc(P(last,"title"))+'</span></div></a>';
+      +'<div class="fd-foot"><span>Última: '+esc(P(last,"title"))+'</span></div></a>';
     return html.replace(/<\/div>$/, card+'</div>');
   };
   var baseGrid=renderGrid;
@@ -2021,11 +2049,7 @@ ${i}
     /* con #reflexiones en la URL, cualquier repintado de la portada debe mostrar la lista de reflexiones */
     if(cur()===KEY){ showList(); return; }
     baseGrid.apply(this,arguments);
-    if(document.body.classList.contains("at-root")){
-      var m=WRITEUPS.length;
-      document.getElementById("count").textContent=(PLATS.length+1)+" carpetas · "+plural(m,"máquina")+" · "+nOp(ARTS.length);
-    }
-    else if(STATE.q&&!STATE.plat){
+    if(STATE.q&&!STATE.plat){
       var hits=ARTS.filter(hit); if(!hits.length) return;
       var grid=document.getElementById("grid"), n=WRITEUPS.filter(matches).length;
       if(!n) grid.innerHTML="";
@@ -2044,12 +2068,13 @@ ${i}
       +'<div class="tags">'+tags+'</div></a>';
   }
   function showList(){
-    document.body.classList.add("art-mode"); document.body.classList.remove("at-root");
+    document.body.classList.add("art-mode","in-folder"); document.body.classList.remove("at-root");
+    document.getElementById("fd-title").textContent="Mis reflexiones"; document.getElementById("fd-sub").textContent="Experiencias y puntos de vista";
     wuView.hidden=true; listView.hidden=false;
     var g=document.getElementById("graph"); if(g) g.hidden=true;
     var grid=document.getElementById("grid"), list=ARTS.filter(hit); grid.hidden=false;
     var pf=document.getElementById("profile"); if(pf){ pf.hidden=true; pf.innerHTML=""; pf.dataset.plat=""; }
-    document.getElementById("count").innerHTML='<a href="#">Carpetas</a><span class="sep">/</span><b>Mis reflexiones</b><span class="sep">·</span>'+nOp(list.length);
+    document.getElementById("count").innerHTML='<a href="#">← Carpetas</a><span class="sep">·</span>'+nOp(list.length);
     grid.innerHTML=list.length?list.map(card).join(""):'<div class="empty"><h3>Sin resultados</h3><p>Ninguna reflexión coincide con la búsqueda.</p></div>';
     grid.querySelectorAll(".card").forEach(function(el,i){ el.style.animationDelay=Math.min(i*35,300)+"ms"; });
     document.getElementById("brand").textContent="~/rootlog/reflexiones";
@@ -2151,7 +2176,7 @@ ${i}
     "rooteadas":"rooted","Lista":"List","Grafo":"Graph","Carpetas":"Folders","Recientes":"Recent","Dificultad":"Difficulty",
     "Mis reflexiones":"My thoughts","Reflexión":"Thought","Experiencias y puntos de vista":"Experiences and points of view",
     "Soy":"I'm",", técnico en ciberseguridad. Aquí documento las máquinas que voy rooteando para practicar y compartir metodología.":", a cybersecurity technician. Here I document the machines I root to practice and share my methodology.",
-    "Contacto":"Contact","Certificaciones":"Certifications","Volver arriba ↑":"Back to top ↑",
+    "técnico en ciberseguridad":"cybersecurity technician","Contacto":"Contact","Certificaciones":"Certifications","Volver arriba ↑":"Back to top ↑",
     "Otro":"Other","Fecha":"Date","Lectura":"Reading time","SO":"OS","Empezada":"Started","Acabada":"Finished","Contenido":"Contents",
     "arrastra para mover · rueda para zoom · clic para abrir":"drag to move · scroll to zoom · click to open",
     "Carpeta vacía":"Empty folder","Sin resultados":"No results","Ninguna máquina coincide con el filtro.":"No machine matches the filter.","Ninguna reflexión coincide con la búsqueda.":"No thoughts match your search.","Vacía por ahora":"Empty for now",
